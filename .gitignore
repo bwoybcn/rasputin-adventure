@@ -1,0 +1,21 @@
+# Image generation tooling — contains an API key fallback, do not publish
+_generate.py
+_prompt.txt
+
+# Original loose scene files at repo root (duplicates of images/* with different names)
+scene_01_moscow.png
+scene_02_summons.png
+scene_03_birch_forest.png
+scene_04_troika.png
+scene_05_tsar_palace.png
+scene_06_wizard_tower.png
+scene_07_meeting_rasputin.png
+scene_08_great_spell.png
+scene_09_ending.png
+
+# OS / editor cruft
+.DS_Store
+Thumbs.db
+*.swp
+.vscode/
+.idea/

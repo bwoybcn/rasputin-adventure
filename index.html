@@ -1,0 +1,1881 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Quest for Rasputin — A Russian Fairytale Adventure</title>
+
+<!--
+  ============================================================
+   THE QUEST FOR RASPUTIN
+   A picture-book adventure game for children
+  ============================================================
+
+  HOW TO ADD YOUR IMAGES:
+    1. Create a folder called "images" next to this HTML file.
+    2. Drop your nine generated images in, named exactly:
+         images/01_moscow_night.png
+         images/02_cottage_summons.png
+         images/03_birch_forest.png
+         images/04_troika_river.png
+         images/05_tsar_palace.png
+         images/06_wizard_tower.png
+         images/07_meeting_rasputin.png
+         images/08_great_spell.png
+         images/09_triumphant_ending.png
+    3. Open this file in a browser. Done.
+
+  Until images are added, each scene shows a styled placeholder
+  with the chapter name — the game is fully playable without them.
+-->
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Marcellus&family=Crimson+Text:ital,wght@0,400;0,700;1,400&family=Yeseva+One&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    --indigo-deep: #15163d;
+    --indigo-darker: #0a0b22;
+    --cobalt: #2c3e8c;
+    --cobalt-light: #4a5fb5;
+    --gold: #d4af37;
+    --gold-bright: #ffd700;
+    --gold-pale: #f0d878;
+    --crimson: #8b0a1a;
+    --crimson-bright: #c41e3a;
+    --parchment: #f4e8d0;
+    --parchment-warm: #ead8b0;
+    --cream: #fff8e7;
+    --ink: #2a1810;
+    --ink-soft: #4a3825;
+    --emerald: #1d6b4f;
+    --shadow-strong: 0 12px 36px rgba(0,0,0,0.55);
+    --shadow-soft: 0 4px 18px rgba(0,0,0,0.3);
+    --gold-glow: 0 0 24px rgba(255,215,0,0.5);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    height: 100%;
+    width: 100%;
+    overflow: hidden;
+    font-family: 'Crimson Text', Georgia, serif;
+    background: var(--indigo-darker);
+    color: var(--ink);
+  }
+
+  /* ---- Starfield/sky background ---- */
+  body {
+    background:
+      radial-gradient(ellipse at 20% 10%, rgba(74,95,181,0.4) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 90%, rgba(139,10,26,0.25) 0%, transparent 50%),
+      radial-gradient(ellipse at 50% 50%, var(--indigo-deep) 0%, var(--indigo-darker) 100%);
+    position: relative;
+  }
+
+  /* Stars */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      radial-gradient(2px 2px at 12% 18%, rgba(255,255,255,0.9), transparent),
+      radial-gradient(1px 1px at 27% 42%, rgba(255,255,255,0.7), transparent),
+      radial-gradient(2px 2px at 41% 11%, rgba(255,255,255,0.85), transparent),
+      radial-gradient(1px 1px at 56% 67%, rgba(255,255,255,0.6), transparent),
+      radial-gradient(2px 2px at 71% 23%, rgba(255,255,255,0.9), transparent),
+      radial-gradient(1px 1px at 84% 51%, rgba(255,255,255,0.65), transparent),
+      radial-gradient(2px 2px at 91% 81%, rgba(255,255,255,0.8), transparent),
+      radial-gradient(1px 1px at 33% 89%, rgba(255,255,255,0.5), transparent),
+      radial-gradient(1px 1px at 65% 8%, rgba(255,255,255,0.7), transparent),
+      radial-gradient(1px 1px at 7% 73%, rgba(255,255,255,0.6), transparent);
+    background-size: 100% 100%;
+    pointer-events: none;
+    z-index: 0;
+    animation: twinkle 4s ease-in-out infinite alternate;
+  }
+  @keyframes twinkle {
+    0%   { opacity: 0.5; }
+    100% { opacity: 0.95; }
+  }
+
+  /* ---- Snowflakes ---- */
+  .snow-layer {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    overflow: hidden;
+  }
+  .snowflake {
+    position: absolute;
+    top: -20px;
+    color: rgba(255,255,255,0.8);
+    user-select: none;
+    pointer-events: none;
+    animation: fall linear infinite;
+    text-shadow: 0 0 4px rgba(255,255,255,0.6);
+  }
+  @keyframes fall {
+    0%   { transform: translateY(-20px) translateX(0px) rotate(0deg); }
+    100% { transform: translateY(110vh) translateX(40px) rotate(360deg); }
+  }
+
+  /* ---- Main app frame ---- */
+  #app {
+    position: relative;
+    z-index: 2;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 24px 16px 16px;
+  }
+
+  .frame {
+    width: min(1100px, 96vw);
+    background:
+      linear-gradient(145deg, #2a1810 0%, #3d2418 50%, #2a1810 100%);
+    border-radius: 18px;
+    padding: 18px;
+    box-shadow:
+      var(--shadow-strong),
+      inset 0 1px 0 rgba(255,215,0,0.12),
+      inset 0 -1px 0 rgba(0,0,0,0.5);
+    position: relative;
+  }
+
+  /* Gold filigree corners */
+  .frame::before, .frame::after,
+  .frame > .corner-tl, .frame > .corner-tr {
+    content: '';
+    position: absolute;
+    width: 60px;
+    height: 60px;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60'><path d='M5 5 L25 5 M5 5 L5 25 M5 5 L20 20 M30 5 L30 15 M5 30 L15 30 M40 5 L42 5 M5 40 L5 42' stroke='%23d4af37' stroke-width='1.5' fill='none' stroke-linecap='round'/><circle cx='5' cy='5' r='3' fill='%23d4af37'/><circle cx='22' cy='8' r='1.5' fill='%23ffd700'/><circle cx='8' cy='22' r='1.5' fill='%23ffd700'/></svg>");
+    background-size: contain;
+    background-repeat: no-repeat;
+    pointer-events: none;
+    opacity: 0.85;
+  }
+  .frame::before { top: 6px; left: 6px; }
+  .frame::after  { top: 6px; right: 6px; transform: scaleX(-1); }
+  .corner-tl { bottom: 6px; left: 6px; transform: scaleY(-1); }
+  .corner-tr { bottom: 6px; right: 6px; transform: scale(-1, -1); }
+
+  .frame-inner {
+    background: var(--indigo-deep);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: inset 0 0 30px rgba(0,0,0,0.5);
+  }
+
+  /* ---- Chapter title bar ---- */
+  .chapter {
+    text-align: center;
+    padding: 14px 12px 10px;
+    background: linear-gradient(180deg, rgba(212,175,55,0.18), rgba(212,175,55,0.04) 80%, transparent);
+    border-bottom: 1px solid rgba(212,175,55,0.3);
+  }
+  .chapter-label {
+    font-family: 'Marcellus', serif;
+    font-size: 12px;
+    letter-spacing: 0.42em;
+    color: var(--gold-pale);
+    text-transform: uppercase;
+    opacity: 0.85;
+  }
+  .chapter-title {
+    font-family: 'Cinzel Decorative', serif;
+    font-weight: 700;
+    font-size: clamp(20px, 3.4vw, 30px);
+    color: var(--gold-bright);
+    margin-top: 4px;
+    text-shadow: 0 2px 0 rgba(0,0,0,0.4), 0 0 18px rgba(255,215,0,0.25);
+    letter-spacing: 0.04em;
+  }
+
+  /* ---- Scene image area ---- */
+  .scene-image {
+    aspect-ratio: 16 / 9;
+    width: 100%;
+    background: linear-gradient(135deg, var(--from, #1a1d4a), var(--to, #3a4080));
+    background-size: cover;
+    background-position: center;
+    position: relative;
+    overflow: hidden;
+    transition: opacity 0.6s ease;
+  }
+  .scene-image.has-image {
+    background-image: var(--bg-image);
+  }
+  .scene-image .placeholder-label {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    color: rgba(255,255,255,0.85);
+    font-family: 'Cinzel Decorative', serif;
+    text-shadow: 0 2px 18px rgba(0,0,0,0.7);
+    pointer-events: none;
+  }
+  .scene-image.has-image .placeholder-label { display: none; }
+  .placeholder-label .ph-chapter {
+    font-size: clamp(28px, 4.6vw, 48px);
+    font-weight: 900;
+    letter-spacing: 0.06em;
+    margin-bottom: 12px;
+  }
+  .placeholder-label .ph-note {
+    font-family: 'Marcellus', serif;
+    font-size: 12px;
+    letter-spacing: 0.3em;
+    opacity: 0.55;
+    text-transform: uppercase;
+  }
+
+  .scene-image .image-vignette {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,0.45) 100%);
+    pointer-events: none;
+  }
+
+  /* ---- Narrative panel ---- */
+  .panel {
+    background:
+      radial-gradient(ellipse at top, rgba(255,255,255,0.04), transparent 60%),
+      linear-gradient(180deg, var(--parchment) 0%, var(--parchment-warm) 100%);
+    color: var(--ink);
+    padding: 26px 30px 28px;
+    min-height: 200px;
+    position: relative;
+    border-top: 3px double rgba(212,175,55,0.6);
+  }
+
+  .narration {
+    font-family: 'Crimson Text', Georgia, serif;
+    font-size: clamp(17px, 1.95vw, 21px);
+    line-height: 1.6;
+    color: var(--ink);
+    margin-bottom: 22px;
+    text-align: center;
+    min-height: 48px;
+    transition: opacity 0.4s ease;
+  }
+  .narration.fade-in { animation: fadeUp 0.5s ease; }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .narration em {
+    color: var(--crimson);
+    font-style: italic;
+    font-weight: 700;
+  }
+  .narration strong {
+    color: var(--crimson);
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
+
+  /* Choices */
+  .choices {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    align-items: center;
+  }
+  .choice-btn {
+    font-family: 'Marcellus', serif;
+    font-size: clamp(15px, 1.7vw, 18px);
+    color: var(--cream);
+    background: linear-gradient(180deg, var(--crimson-bright) 0%, var(--crimson) 100%);
+    border: 2px solid var(--gold);
+    border-radius: 999px;
+    padding: 13px 32px;
+    cursor: pointer;
+    box-shadow:
+      0 4px 0 rgba(0,0,0,0.25),
+      inset 0 1px 0 rgba(255,255,255,0.25),
+      inset 0 -2px 6px rgba(0,0,0,0.2);
+    transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+    min-width: 280px;
+    max-width: 92%;
+    text-align: center;
+    letter-spacing: 0.02em;
+  }
+  .choice-btn:hover {
+    transform: translateY(-2px);
+    box-shadow:
+      0 6px 0 rgba(0,0,0,0.3),
+      var(--gold-glow),
+      inset 0 1px 0 rgba(255,255,255,0.3);
+    filter: brightness(1.08);
+  }
+  .choice-btn:active {
+    transform: translateY(2px);
+    box-shadow: 0 2px 0 rgba(0,0,0,0.25), inset 0 1px 4px rgba(0,0,0,0.4);
+  }
+
+  /* Continue button (single, smaller) */
+  .continue-btn {
+    font-family: 'Marcellus', serif;
+    font-size: 16px;
+    color: var(--gold-bright);
+    background: transparent;
+    border: 2px solid var(--gold);
+    border-radius: 999px;
+    padding: 8px 26px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+  .continue-btn:hover {
+    background: var(--gold);
+    color: var(--ink);
+    box-shadow: var(--gold-glow);
+  }
+
+  /* ---- Lyric gate UI ---- */
+  .lyric-gate {
+    text-align: center;
+  }
+  .lyric-prompt {
+    font-family: 'Crimson Text', serif;
+    font-size: clamp(16px, 1.85vw, 20px);
+    color: var(--ink);
+    line-height: 1.55;
+    margin-bottom: 16px;
+    white-space: pre-wrap;
+  }
+  .lyric-line {
+    font-family: 'Yeseva One', serif;
+    font-size: clamp(20px, 2.6vw, 28px);
+    color: var(--crimson);
+    margin: 12px 0 18px;
+    font-style: italic;
+  }
+  .lyric-blanks {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    flex-wrap: wrap;
+    min-height: 50px;
+    margin-bottom: 14px;
+  }
+  .blank-slot {
+    min-width: 110px;
+    padding: 10px 14px;
+    border: 2px dashed rgba(139,10,26,0.4);
+    border-radius: 8px;
+    background: rgba(255,255,255,0.5);
+    font-family: 'Yeseva One', serif;
+    font-size: 20px;
+    color: var(--crimson);
+    transition: all 0.2s ease;
+  }
+  .blank-slot.filled {
+    background: linear-gradient(180deg, var(--gold-pale), var(--gold));
+    border: 2px solid var(--crimson);
+    color: var(--ink);
+    box-shadow: 0 0 14px rgba(255,215,0,0.5);
+  }
+  .word-tiles {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-bottom: 14px;
+  }
+  .word-tile {
+    font-family: 'Yeseva One', serif;
+    font-size: clamp(17px, 1.9vw, 21px);
+    background: linear-gradient(180deg, #fff 0%, #f0e6cc 100%);
+    color: var(--ink);
+    border: 2px solid var(--gold);
+    border-radius: 10px;
+    padding: 10px 18px;
+    cursor: pointer;
+    box-shadow: 0 3px 0 rgba(0,0,0,0.2);
+    transition: all 0.15s ease;
+    user-select: none;
+  }
+  .word-tile:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 0 rgba(0,0,0,0.2), var(--gold-glow);
+  }
+  .word-tile:active {
+    transform: translateY(1px);
+  }
+  .word-tile.used {
+    opacity: 0.3;
+    pointer-events: none;
+  }
+  .word-tile.shake { animation: shake 0.4s ease; }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25%      { transform: translateX(-6px); }
+    50%      { transform: translateX(6px); }
+    75%      { transform: translateX(-3px); }
+  }
+
+  .gate-feedback {
+    font-family: 'Marcellus', serif;
+    font-size: 16px;
+    margin-top: 8px;
+    min-height: 24px;
+    color: var(--ink-soft);
+  }
+  .gate-feedback.success { color: var(--emerald); font-weight: 700; }
+  .gate-feedback.hint    { color: var(--crimson); }
+
+  .gate-controls {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    margin-top: 14px;
+  }
+  .small-btn {
+    font-family: 'Marcellus', serif;
+    font-size: 13px;
+    background: transparent;
+    color: var(--ink-soft);
+    border: 1px solid rgba(74,56,37,0.4);
+    border-radius: 6px;
+    padding: 6px 14px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .small-btn:hover {
+    background: rgba(74,56,37,0.1);
+    color: var(--ink);
+  }
+
+  /* ---- HUD ---- */
+  .hud {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: min(1100px, 96vw);
+    margin-top: 14px;
+    padding: 8px 12px;
+    color: var(--gold-pale);
+    font-family: 'Marcellus', serif;
+    font-size: 13px;
+    letter-spacing: 0.12em;
+  }
+  .hud-left, .hud-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .hud-icon {
+    font-size: 20px;
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.4));
+  }
+  .hud-stars {
+    color: var(--gold-bright);
+    font-size: 18px;
+    letter-spacing: 0.05em;
+    text-shadow: 0 0 10px rgba(255,215,0,0.5);
+  }
+  .hud-toggle {
+    cursor: pointer;
+    user-select: none;
+    padding: 4px 8px;
+    border-radius: 4px;
+    transition: background 0.15s;
+  }
+  .hud-toggle:hover { background: rgba(212,175,55,0.15); }
+  .hud-toggle.off { opacity: 0.4; }
+
+  /* ---- Spell-cast climax overlay ---- */
+  .spell-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    background: radial-gradient(ellipse at center, rgba(20,20,40,0.92), rgba(0,0,0,0.98));
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    overflow: hidden;
+  }
+  .spell-overlay.active { display: flex; animation: fadeIn 0.5s ease; }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+  .spell-canvas {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .spell-prompt {
+    font-family: 'Cinzel Decorative', serif;
+    font-weight: 900;
+    color: var(--gold-bright);
+    font-size: clamp(28px, 4.5vw, 48px);
+    letter-spacing: 0.06em;
+    text-shadow: 0 0 30px rgba(255,215,0,0.8);
+    margin-bottom: 30px;
+    z-index: 2;
+    animation: pulse 1.5s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); text-shadow: 0 0 30px rgba(255,215,0,0.7); }
+    50%      { transform: scale(1.03); text-shadow: 0 0 50px rgba(255,215,0,1); }
+  }
+
+  .spell-button {
+    font-family: 'Yeseva One', serif;
+    font-size: clamp(36px, 6vw, 64px);
+    color: #fff;
+    background: linear-gradient(145deg, var(--crimson-bright), var(--crimson));
+    border: 6px solid var(--gold-bright);
+    border-radius: 24px;
+    padding: 24px 56px;
+    cursor: pointer;
+    z-index: 2;
+    box-shadow:
+      0 0 40px rgba(255,215,0,0.5),
+      0 8px 0 rgba(0,0,0,0.4),
+      inset 0 2px 0 rgba(255,255,255,0.3);
+    letter-spacing: 0.04em;
+    text-shadow: 0 4px 0 rgba(0,0,0,0.4), 0 0 20px rgba(255,255,255,0.5);
+    transition: transform 0.1s ease;
+    user-select: none;
+  }
+  .spell-button:hover { transform: scale(1.04); }
+  .spell-button:active { transform: scale(0.96); }
+  .spell-button.massive {
+    font-size: clamp(48px, 8vw, 96px);
+    padding: 40px 80px;
+    box-shadow:
+      0 0 80px rgba(255,215,0,0.8),
+      0 12px 0 rgba(0,0,0,0.5),
+      inset 0 2px 0 rgba(255,255,255,0.4);
+  }
+
+  .spell-counter {
+    position: absolute;
+    top: 30px;
+    font-family: 'Marcellus', serif;
+    font-size: 16px;
+    color: var(--gold-pale);
+    letter-spacing: 0.3em;
+    z-index: 2;
+  }
+
+  .ra-burst {
+    position: fixed;
+    z-index: 60;
+    font-family: 'Yeseva One', serif;
+    font-weight: bold;
+    color: var(--gold-bright);
+    text-shadow:
+      0 0 20px var(--gold-bright),
+      0 0 40px var(--gold-bright),
+      0 0 80px var(--gold-bright),
+      4px 4px 0 var(--crimson);
+    pointer-events: none;
+    animation: raBurst 1.5s ease-out forwards;
+    letter-spacing: 0.06em;
+    white-space: nowrap;
+  }
+  @keyframes raBurst {
+    0% {
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(0.3) rotate(-5deg);
+    }
+    20% {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1.2) rotate(2deg);
+    }
+    60% {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1) rotate(0deg);
+    }
+    100% {
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(1.4) rotate(0deg);
+    }
+  }
+
+  .spell-flash {
+    position: fixed;
+    inset: 0;
+    z-index: 55;
+    background: radial-gradient(ellipse at center, rgba(255,215,0,0.95), rgba(255,180,30,0.5) 30%, transparent 70%);
+    pointer-events: none;
+    opacity: 0;
+    animation: flashAnim 0.6s ease-out;
+  }
+  @keyframes flashAnim {
+    0%   { opacity: 0; }
+    20%  { opacity: 1; }
+    100% { opacity: 0; }
+  }
+
+  .screen-shake {
+    animation: screenShake 0.5s ease-out;
+  }
+  @keyframes screenShake {
+    0%, 100% { transform: translate(0,0); }
+    20%      { transform: translate(-8px, 4px); }
+    40%      { transform: translate(7px, -5px); }
+    60%      { transform: translate(-5px, 3px); }
+    80%      { transform: translate(5px, -2px); }
+  }
+
+  /* ---- Ending screen ---- */
+  .ending-stats {
+    background: rgba(255,248,231,0.6);
+    border: 2px solid var(--gold);
+    border-radius: 12px;
+    padding: 20px 30px;
+    margin: 20px auto;
+    max-width: 500px;
+    box-shadow: 0 0 30px rgba(255,215,0,0.25);
+  }
+  .ending-stats h3 {
+    font-family: 'Cinzel Decorative', serif;
+    color: var(--crimson);
+    font-size: 22px;
+    margin-bottom: 14px;
+    text-align: center;
+    letter-spacing: 0.04em;
+  }
+  .stat-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 6px 0;
+    font-family: 'Marcellus', serif;
+    font-size: 16px;
+    color: var(--ink);
+    border-bottom: 1px dotted rgba(74,56,37,0.3);
+  }
+  .stat-row:last-of-type { border-bottom: none; }
+  .stat-row .stat-label { letter-spacing: 0.06em; }
+  .stat-row .stat-value { font-weight: bold; color: var(--crimson); }
+  .ending-title {
+    font-family: 'Cinzel Decorative', serif;
+    font-weight: 900;
+    color: var(--gold-bright);
+    font-size: clamp(24px, 3.6vw, 32px);
+    text-align: center;
+    margin-top: 14px;
+    text-shadow: 0 0 20px rgba(255,215,0,0.6);
+    letter-spacing: 0.06em;
+  }
+
+  /* ---- Scaffolding utilities ---- */
+  .hidden { display: none !important; }
+
+  @media (max-width: 600px) {
+    #app { padding: 10px 6px; }
+    .frame { padding: 10px; }
+    .panel { padding: 18px 18px 22px; }
+    .choice-btn { min-width: 0; width: 92%; }
+  }
+</style>
+</head>
+<body>
+
+<!-- snow drifts everywhere -->
+<div class="snow-layer" id="snowLayer"></div>
+
+<div id="app">
+  <div class="frame">
+    <span class="corner-tl"></span>
+    <span class="corner-tr"></span>
+    <div class="frame-inner">
+      <div class="chapter">
+        <div class="chapter-label" id="chapterLabel">Chapter One</div>
+        <div class="chapter-title" id="chapterTitle">The Quest for Rasputin</div>
+      </div>
+      <div class="scene-image" id="sceneImage">
+        <div class="placeholder-label">
+          <div class="ph-chapter" id="phChapter">Russia, Long Ago</div>
+          <div class="ph-note">[scene image will appear here]</div>
+        </div>
+        <div class="image-vignette"></div>
+      </div>
+      <div class="panel" id="panel">
+        <div class="narration" id="narration"></div>
+        <div class="interaction" id="interaction"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="hud">
+    <div class="hud-left">
+      <span id="companionsHud"></span>
+    </div>
+    <div class="hud-right">
+      <span class="hud-toggle" id="voiceToggle" title="Read aloud">🔊 voice</span>
+      <span class="hud-toggle" id="sfxToggle" title="Sound effects">🎵 sfx</span>
+      <span class="hud-stars" id="starsHud"></span>
+    </div>
+  </div>
+</div>
+
+<!-- Spell climax overlay -->
+<div class="spell-overlay" id="spellOverlay">
+  <canvas class="spell-canvas" id="spellCanvas"></canvas>
+  <div class="spell-counter" id="spellCounter">CHANT 1 OF 3</div>
+  <div class="spell-prompt" id="spellPrompt">CHANT THE WIZARD'S NAME!</div>
+  <button class="spell-button" id="spellButton">RA · RA · RASPUTIN!</button>
+</div>
+
+<script>
+/* ============================================================
+   GAME DATA
+   ============================================================ */
+
+const SCENES = {
+  /* ---------- 1. TITLE ---------- */
+  title: {
+    image: '01_moscow_night.png',
+    chapterLabel: 'Prologue',
+    chapter: 'Russia, Long Ago',
+    placeholder: { from: '#15163d', to: '#3a4080' },
+    flow: [
+      { type: 'text', body: 'Sit close, <strong>Ambrose</strong>. This is a story about a great Russian wizard — and the brave young apprentice who came to his aid.' },
+      { type: 'text', body: 'That apprentice... is <strong>YOU</strong>.' },
+      { type: 'text', body: 'Long, long ago, in old Russia, there lived a certain man.' },
+      { type: 'text', body: 'He was big and strong. His eyes shone with a flaming glow.' },
+      { type: 'text', body: 'Some people looked at him with fear. But others knew the truth — he was the greatest wizard in all of Russia.' },
+      { type: 'text', body: 'His name was <em>Rasputin</em>.' },
+      { type: 'text', body: 'And tonight... he is going to need <strong>AMBROSE</strong>\'s help.' },
+      { type: 'choice', options: [
+        { label: 'Begin the adventure', go: 'cottage' }
+      ]}
+    ]
+  },
+
+  /* ---------- 2. THE COTTAGE ---------- */
+  cottage: {
+    image: '02_cottage_summons.png',
+    chapterLabel: 'Chapter One',
+    chapter: 'The Magic Scroll',
+    placeholder: { from: '#3d2818', to: '#a86a3d' },
+    flow: [
+      { type: 'text', body: 'You are warm and cosy in your wooden cottage. Snow falls outside the frosted window. A samovar steams gently on the table.' },
+      { type: 'text', body: 'Suddenly — <strong>FLASH!</strong> A shining scroll appears in mid-air and lands gently on your table. It glows with golden writing.' },
+      { type: 'choice', options: [
+        { label: 'Reach for the scroll', set: 'opened' },
+        { label: 'Look out the window first', set: 'peeked' }
+      ]},
+      { type: 'text', body: 'You see deep snow, a silver moon, and far away — three white horses pulling a sleigh, waiting just for you. The scroll is still glowing on the table.', if: 'peeked' },
+      { type: 'text', body: 'You unroll the scroll carefully. It is warm to the touch.', if: 'opened' },
+      { type: 'lyric',
+        prompt: 'The scroll is sealed with old Russian magic. Only those who know the wizard\'s song can open it.',
+        line: '"There lived a certain man in Russia ____ ____"',
+        answer: ['long', 'ago'],
+        tiles: ['long', 'ago', 'snow', 'gold', 'cold', 'old'],
+        hints: [
+          'Hmm, not quite! It\'s the very first words of the song...',
+          'It rhymes with "snow"!'
+        ],
+        success: 'The seal <strong>CRACKS</strong> open! Golden words fly into the air: <em>"AMBROSE — RIDE TO THE TOWER OF RASPUTIN. THE TSAR HAS NEED OF HIS GREAT MAGIC. YOUR TROIKA AWAITS YOU OUTSIDE."</em>'
+      },
+      { type: 'choice', options: [
+        { label: 'To the troika!', go: 'forest' }
+      ]}
+    ]
+  },
+
+  /* ---------- 3. THE FOREST ---------- */
+  forest: {
+    image: '03_birch_forest.png',
+    chapterLabel: 'Chapter Two',
+    chapter: 'The Silver Birch Forest',
+    placeholder: { from: '#3a5570', to: '#9bb8d3' },
+    flow: [
+      { type: 'text', body: 'Your three white horses thunder out of the village and into the snowy night.' },
+      { type: 'text', body: 'They stop at the edge of a great silver birch forest. The path ahead is dark — but you hear a tiny <em>whimper</em> from behind a tree.' },
+      { type: 'choice', options: [
+        { label: 'Step closer, very gently', set: 'gentle' },
+        { label: 'Call out — "Don\'t be afraid!"', set: 'called' },
+        { label: 'Hum a little of the song to comfort it', set: 'hummed' }
+      ]},
+      { type: 'text', body: 'You tiptoe through the snow, careful as a deer...', if: 'gentle' },
+      { type: 'text', body: 'Your friendly voice carries through the trees...', if: 'called' },
+      { type: 'text', body: 'You hum <em>"ra ra rasputin"</em> very softly. The whimpering stops...', if: 'hummed' },
+      { type: 'text', body: 'Out steps a tiny brown bear cub with a little red scarf! He has lost his family. He looks at you with the saddest eyes you have ever seen.' },
+      { type: 'choice', options: [
+        { label: 'Bring him along — you might need a friend!' },
+        { label: 'Help him find his family first' }
+      ]},
+      { type: 'text', body: 'You search the forest, but his family is far, far away. The little cub climbs into your sleigh and curls up by your feet.' },
+      { type: 'text', body: 'You name him <strong>MISHKA</strong>. He is now your loyal companion!',
+        effect: 'addMishka' },
+      { type: 'choice', options: [
+        { label: 'Onward — to the frozen river!', go: 'river' }
+      ]}
+    ]
+  },
+
+  /* ---------- 4. THE FROZEN RIVER ---------- */
+  river: {
+    image: '04_troika_river.png',
+    chapterLabel: 'Chapter Three',
+    chapter: 'The Frozen River',
+    placeholder: { from: '#1d3b4a', to: '#4a8b6f' },
+    flow: [
+      { type: 'text', body: 'Your troika races onto a vast frozen river. Above, the sky dances with green and violet lights — the <em>aurora</em>!' },
+      { type: 'text', body: 'Mishka claps his paws together with joy.' },
+      { type: 'text', body: 'But suddenly — <strong>CRACK!</strong> The ice splits open in front of the horses!' },
+      { type: 'choice', options: [
+        { label: 'Whip the horses faster!', set: 'whip' },
+        { label: 'Shout the magic words from the song!', set: 'magic' }
+      ]},
+      { type: 'text', body: 'The horses LEAP — but the cracks keep spreading! You must use magic!', if: 'whip' },
+      { type: 'text', body: 'You raise your hand to the sky! The ice glows. You must finish the spell!', if: 'magic' },
+      { type: 'lyric',
+        prompt: 'Sing the magic words to freeze the ice solid!',
+        line: '"He was big and strong, in his eyes a ____ ____"',
+        answer: ['flaming', 'glow'],
+        tiles: ['flaming', 'glow', 'frozen', 'silver', 'mighty', 'roar'],
+        hints: [
+          'It\'s about how his eyes shine!',
+          'Like a fire... a "flaming" what?'
+        ],
+        success: '<strong>GOLDEN LIGHT</strong> bursts from your hands! The cracks in the ice freeze SOLID. The horses thunder across to safety, manes streaming behind them!'
+      },
+      { type: 'text', body: 'Mishka cheers: <em>"YOU REALLY KNOW THE SONG!"</em>' },
+      { type: 'choice', options: [
+        { label: 'On to the Tsar\'s palace!', go: 'palace' }
+      ]}
+    ]
+  },
+
+  /* ---------- 5. THE TSAR'S PALACE ---------- */
+  palace: {
+    image: '05_tsar_palace.png',
+    chapterLabel: 'Chapter Four',
+    chapter: 'The Tsar\'s Palace',
+    placeholder: { from: '#5a1a1a', to: '#c79030' },
+    flow: [
+      { type: 'text', body: 'Tall golden doors swing open. You stand in a grand throne room of gold and crimson.' },
+      { type: 'text', body: 'On a great golden throne sits the <strong>TSAR</strong> himself — kindly, white-bearded, twinkling with mischief.' },
+      { type: 'text', body: '<em>"Aha! The brave young apprentice <strong>Ambrose</strong> has arrived! Tell me, child — do you truly know the wizard\'s song?"</em>' },
+      { type: 'choice', options: [
+        { label: 'Yes, every single word!' },
+        { label: 'I think so... mostly!' }
+      ]},
+      { type: 'text', body: 'The Tsar leans forward, eyes shining. <em>"Three questions, then. Answer them well, and I shall grant you the STAR OF MOSCOW — a token of mighty power!"</em>' },
+      { type: 'bonus',
+        prompt: 'QUESTION ONE',
+        line: '"Most people looked at him with terror and with..."',
+        answer: 'fear',
+        tiles: ['fear', 'cheer', 'tears', 'love']
+      },
+      { type: 'bonus',
+        prompt: 'QUESTION TWO',
+        line: '"He was big and..."',
+        answer: 'strong',
+        tiles: ['strong', 'tall', 'kind', 'bold']
+      },
+      { type: 'bonus',
+        prompt: 'QUESTION THREE',
+        line: '"He could preach the Bible like a..."',
+        answer: 'preacher',
+        tiles: ['preacher', 'teacher', 'wizard', 'singer']
+      },
+      { type: 'tsarReward' },
+      { type: 'text', body: 'The Tsar rises and waves his great staff. <em>"Now GO! Find Rasputin! Russia depends on you!"</em>' },
+      { type: 'choice', options: [
+        { label: 'To the wizard\'s tower!', go: 'tower' }
+      ]}
+    ]
+  },
+
+  /* ---------- 6. THE WIZARD'S TOWER ---------- */
+  tower: {
+    image: '06_wizard_tower.png',
+    chapterLabel: 'Chapter Five',
+    chapter: 'The Wizard\'s Tower',
+    placeholder: { from: '#241540', to: '#7a4f96' },
+    flow: [
+      { type: 'text', body: 'At last — the lonely tower of Rasputin! It rises above the snowy pines, twisted and tall.' },
+      { type: 'text', body: 'The door is bound with iron chains and great glowing runes. There is no handle. There is no key.' },
+      { type: 'text', body: 'A deep voice booms from the door: <strong>"WHO COMES TO MY TOWER?"</strong>' },
+      { type: 'lyric',
+        prompt: 'Only the wizard\'s NAME, chanted aloud, will open this door!',
+        line: 'Build the spell...',
+        answer: ['ra', 'ra', 'rasputin'],
+        tiles: ['ra', 'ra', 'rasputin', 'tsar', 'mighty', 'open'],
+        hints: [
+          'It\'s the chant from the song! Three words!',
+          'The first two are the same little word...'
+        ],
+        success: 'Your voice <strong>BOOMS</strong> through the forest! The chains <strong>SHATTER!</strong> The runes dissolve in showers of golden sparks! The great door swings open with a long, deep groan...'
+      },
+      { type: 'choice', options: [
+        { label: 'Step inside', go: 'meeting' }
+      ]}
+    ]
+  },
+
+  /* ---------- 7. MEETING RASPUTIN ---------- */
+  meeting: {
+    image: '07_meeting_rasputin.png',
+    chapterLabel: 'Chapter Six',
+    chapter: 'The Wizard Himself',
+    placeholder: { from: '#3a2818', to: '#c89030' },
+    flow: [
+      { type: 'text', body: 'And there he is. The greatest wizard in all of Russia. Tall, dark-bearded, eyes glowing with warm golden light.' },
+      { type: 'text', body: '<em>"Welcome, <strong>Ambrose</strong>. I have been waiting. You know my name. You know the song. That means you have the GIFT."</em>' },
+      { type: 'text', body: 'A terrible winter storm is coming, sent by a jealous old enchanter. Only the GREATEST SPELL in all of Russia can banish it. And Rasputin cannot cast it alone.' },
+      { type: 'text', body: '<em>"Are you ready, Ambrose?"</em>' },
+      { type: 'choice', options: [
+        { label: 'I am READY!', set: 'ready' },
+        { label: 'Show me the spell first', set: 'unsure' }
+      ]},
+      { type: 'text', body: 'Rasputin smiles. His eyes twinkle. <em>"You already know it, Ambrose. You have known it all along."</em>', if: 'unsure' },
+      { type: 'text', body: 'He raises his staff. <em>"To the rooftop! The storm comes!"</em>' },
+      { type: 'choice', options: [
+        { label: 'Cast the spell!', go: 'spell' }
+      ]}
+    ]
+  },
+
+  /* ---------- 8. THE GREAT SPELL ---------- */
+  spell: {
+    image: '08_great_spell.png',
+    chapterLabel: 'Chapter Seven',
+    chapter: 'The Great Spell',
+    placeholder: { from: '#0d0825', to: '#ffd700' },
+    flow: [
+      { type: 'text', body: 'You stand on the tower\'s rooftop with Rasputin. The sky above is BLACK with the storm. The wind howls. Mishka clings to your boot.' },
+      { type: 'text', body: '<em>"Now — chant with me, <strong>Ambrose</strong>! Three times! As LOUD as you can!"</em>' },
+      { type: 'spellCast' },
+      { type: 'text', body: 'The storm <strong>SHATTERS</strong> into a million pieces! Black clouds dissolve into golden sparkles. The aurora flares. The stars come out one by one.' },
+      { type: 'text', body: '<strong>YOU DID IT!</strong>' },
+      { type: 'choice', options: [
+        { label: 'Return in glory →', go: 'ending' }
+      ]}
+    ]
+  },
+
+  /* ---------- 9. THE ENDING ---------- */
+  ending: {
+    image: '09_triumphant_ending.png',
+    chapterLabel: 'Finale',
+    chapter: 'A Hero of Old Russia',
+    placeholder: { from: '#5a1a1a', to: '#ffd700' },
+    flow: [
+      { type: 'text', body: 'Old Russia is saved! In Moscow, the Tsar holds a great feast in your honour.' },
+      { type: 'text', body: 'Fireworks bloom in red, gold, green and violet over the Kremlin domes.' },
+      { type: 'text', body: 'Mishka eats far too many honey cakes.' },
+      { type: 'text', body: 'And Rasputin himself raises his staff in salute to YOU.' },
+      { type: 'text', body: '<em>"You have a true wizard\'s heart, <strong>Ambrose</strong>. Russia thanks you. And so do I."</em>' },
+      { type: 'finale' }
+    ]
+  }
+};
+
+/* ============================================================
+   GAME STATE
+   ============================================================ */
+
+const STATE = {
+  scene: 'title',
+  beat: 0,
+  flags: {},        // for branching ('peeked', 'opened', etc.)
+  hasMishka: false,
+  bonusScore: 0,
+  bonusAttempted: 0,
+  lyricsCorrect: 0,
+  spellChants: 0,
+  voiceOn: false,   // default off, can be flaky
+  sfxOn: true
+};
+
+/* ============================================================
+   AUDIO ENGINE (Web Audio API)
+   Procedurally synthesizes effects, no asset files
+   ============================================================ */
+
+let audioCtx = null;
+function ensureAudio() {
+  if (!audioCtx) {
+    try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); }
+    catch (e) { /* no audio */ }
+  }
+  if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+  return audioCtx;
+}
+
+function playSparkle() {
+  if (!STATE.sfxOn) return;
+  const ctx = ensureAudio(); if (!ctx) return;
+  const now = ctx.currentTime;
+  for (let i = 0; i < 3; i++) {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(880 + i * 220, now + i * 0.05);
+    osc.frequency.exponentialRampToValueAtTime(1760 + i * 220, now + i * 0.05 + 0.18);
+    gain.gain.setValueAtTime(0.0001, now + i * 0.05);
+    gain.gain.exponentialRampToValueAtTime(0.18, now + i * 0.05 + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.05 + 0.3);
+    osc.connect(gain).connect(ctx.destination);
+    osc.start(now + i * 0.05);
+    osc.stop(now + i * 0.05 + 0.35);
+  }
+}
+
+function playChime() {
+  if (!STATE.sfxOn) return;
+  const ctx = ensureAudio(); if (!ctx) return;
+  const now = ctx.currentTime;
+  [523.25, 659.25, 783.99].forEach((freq, i) => {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(0.0001, now + i * 0.06);
+    gain.gain.exponentialRampToValueAtTime(0.15, now + i * 0.06 + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.06 + 0.45);
+    osc.connect(gain).connect(ctx.destination);
+    osc.start(now + i * 0.06);
+    osc.stop(now + i * 0.06 + 0.5);
+  });
+}
+
+function playBoop() {
+  if (!STATE.sfxOn) return;
+  const ctx = ensureAudio(); if (!ctx) return;
+  const now = ctx.currentTime;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = 'sine';
+  osc.frequency.setValueAtTime(220, now);
+  osc.frequency.exponentialRampToValueAtTime(110, now + 0.18);
+  gain.gain.setValueAtTime(0.0001, now);
+  gain.gain.exponentialRampToValueAtTime(0.16, now + 0.02);
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.22);
+  osc.connect(gain).connect(ctx.destination);
+  osc.start(now);
+  osc.stop(now + 0.25);
+}
+
+function playWhoosh() {
+  if (!STATE.sfxOn) return;
+  const ctx = ensureAudio(); if (!ctx) return;
+  const now = ctx.currentTime;
+  const buffer = ctx.createBuffer(1, ctx.sampleRate * 0.5, ctx.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < data.length; i++) {
+    data[i] = (Math.random() * 2 - 1) * (1 - i / data.length);
+  }
+  const noise = ctx.createBufferSource();
+  noise.buffer = buffer;
+  const filter = ctx.createBiquadFilter();
+  filter.type = 'bandpass';
+  filter.frequency.setValueAtTime(800, now);
+  filter.frequency.exponentialRampToValueAtTime(2400, now + 0.4);
+  filter.Q.value = 4;
+  const gain = ctx.createGain();
+  gain.gain.setValueAtTime(0.001, now);
+  gain.gain.linearRampToValueAtTime(0.18, now + 0.06);
+  gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+  noise.connect(filter).connect(gain).connect(ctx.destination);
+  noise.start(now);
+}
+
+function playBoom(intensity = 1) {
+  if (!STATE.sfxOn) return;
+  const ctx = ensureAudio(); if (!ctx) return;
+  const now = ctx.currentTime;
+
+  // low boom
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = 'sine';
+  osc.frequency.setValueAtTime(80 * intensity, now);
+  osc.frequency.exponentialRampToValueAtTime(30, now + 0.6);
+  gain.gain.setValueAtTime(0.0001, now);
+  gain.gain.exponentialRampToValueAtTime(0.45, now + 0.03);
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.7);
+  osc.connect(gain).connect(ctx.destination);
+  osc.start(now);
+  osc.stop(now + 0.75);
+
+  // bright crash
+  const buffer = ctx.createBuffer(1, ctx.sampleRate * 0.6, ctx.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < data.length; i++) {
+    data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / data.length, 2);
+  }
+  const noise = ctx.createBufferSource();
+  noise.buffer = buffer;
+  const filter = ctx.createBiquadFilter();
+  filter.type = 'highpass';
+  filter.frequency.value = 4000;
+  const noiseGain = ctx.createGain();
+  noiseGain.gain.setValueAtTime(0.0001, now);
+  noiseGain.gain.exponentialRampToValueAtTime(0.25 * intensity, now + 0.01);
+  noiseGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.5);
+  noise.connect(filter).connect(noiseGain).connect(ctx.destination);
+  noise.start(now);
+}
+
+function playFanfare() {
+  if (!STATE.sfxOn) return;
+  const ctx = ensureAudio(); if (!ctx) return;
+  const now = ctx.currentTime;
+  const notes = [261.63, 329.63, 392.00, 523.25, 659.25, 783.99]; // C major
+  notes.forEach((freq, i) => {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sawtooth';
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(0.0001, now + i * 0.12);
+    gain.gain.exponentialRampToValueAtTime(0.12, now + i * 0.12 + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.12 + 0.5);
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.value = 2000;
+    osc.connect(filter).connect(gain).connect(ctx.destination);
+    osc.start(now + i * 0.12);
+    osc.stop(now + i * 0.12 + 0.55);
+  });
+}
+
+/* Speech synthesis for "RA RA RASPUTIN" */
+function speakRasputin(intensity = 1) {
+  if (!STATE.voiceOn) return;
+  if (!('speechSynthesis' in window)) return;
+  try {
+    const u = new SpeechSynthesisUtterance('Ra! Ra! Rasputin!');
+    u.rate = 0.7 - intensity * 0.1;
+    u.pitch = 0.5;
+    u.volume = 1;
+    speechSynthesis.cancel();
+    speechSynthesis.speak(u);
+  } catch (e) {}
+}
+
+function speak(text) {
+  if (!STATE.voiceOn) return;
+  if (!('speechSynthesis' in window)) return;
+  try {
+    const stripped = text.replace(/<[^>]+>/g, '');
+    const u = new SpeechSynthesisUtterance(stripped);
+    u.rate = 0.95;
+    u.pitch = 1.05;
+    speechSynthesis.cancel();
+    speechSynthesis.speak(u);
+  } catch (e) {}
+}
+
+/* ============================================================
+   SNOW
+   ============================================================ */
+
+function makeSnow() {
+  const layer = document.getElementById('snowLayer');
+  const flakes = ['❄', '❅', '❆', '·', '✦'];
+  for (let i = 0; i < 45; i++) {
+    const f = document.createElement('div');
+    f.className = 'snowflake';
+    f.textContent = flakes[Math.floor(Math.random() * flakes.length)];
+    f.style.left = Math.random() * 100 + '%';
+    f.style.fontSize = (8 + Math.random() * 18) + 'px';
+    f.style.opacity = 0.4 + Math.random() * 0.5;
+    f.style.animationDuration = (8 + Math.random() * 14) + 's';
+    f.style.animationDelay = (-Math.random() * 14) + 's';
+    layer.appendChild(f);
+  }
+}
+
+/* ============================================================
+   RENDERING
+   ============================================================ */
+
+function $(id) { return document.getElementById(id); }
+
+function setSceneVisuals(sceneId) {
+  const scene = SCENES[sceneId];
+  $('chapterLabel').textContent = scene.chapterLabel;
+  $('chapterTitle').textContent = scene.chapter;
+  $('phChapter').textContent = scene.chapter;
+
+  const img = $('sceneImage');
+  img.style.setProperty('--from', scene.placeholder.from);
+  img.style.setProperty('--to', scene.placeholder.to);
+
+  // Try to load actual image; fall back to placeholder
+  const imgUrl = `images/${scene.image}`;
+  const tester = new Image();
+  tester.onload = () => {
+    img.style.setProperty('--bg-image', `url("${imgUrl}")`);
+    img.classList.add('has-image');
+  };
+  tester.onerror = () => {
+    img.classList.remove('has-image');
+  };
+  img.classList.remove('has-image');
+  tester.src = imgUrl;
+}
+
+function renderHud() {
+  const c = $('companionsHud');
+  c.innerHTML = STATE.hasMishka
+    ? '<span class="hud-icon">🐻</span> Mishka'
+    : '';
+  const stars = $('starsHud');
+  if (STATE.bonusAttempted > 0) {
+    const s = '★'.repeat(STATE.bonusScore) + '☆'.repeat(3 - STATE.bonusScore);
+    stars.textContent = s;
+  } else {
+    stars.textContent = '';
+  }
+}
+
+function renderToggles() {
+  $('voiceToggle').classList.toggle('off', !STATE.voiceOn);
+  $('sfxToggle').classList.toggle('off', !STATE.sfxOn);
+}
+
+function clearInteraction() {
+  $('interaction').innerHTML = '';
+}
+
+function setNarration(html) {
+  const n = $('narration');
+  n.innerHTML = html;
+  n.classList.remove('fade-in');
+  void n.offsetWidth; // restart animation
+  n.classList.add('fade-in');
+  if (html) speak(html);
+}
+
+/* ---- Main scene flow processor ---- */
+
+function step() {
+  const scene = SCENES[STATE.scene];
+  const flow = scene.flow;
+
+  // Advance past beats blocked by 'if' flags that don't match.
+  while (STATE.beat < flow.length) {
+    const beat = flow[STATE.beat];
+    if (beat.if && !STATE.flags[beat.if]) {
+      STATE.beat++;
+      continue;
+    }
+    break;
+  }
+
+  if (STATE.beat >= flow.length) {
+    // End of scene without explicit go — should not happen in well-formed data.
+    return;
+  }
+
+  const beat = flow[STATE.beat];
+
+  switch (beat.type) {
+    case 'text':         renderText(beat); break;
+    case 'choice':       renderChoice(beat); break;
+    case 'lyric':        renderLyric(beat); break;
+    case 'bonus':        renderBonus(beat); break;
+    case 'tsarReward':   renderTsarReward(); break;
+    case 'spellCast':    renderSpellCast(); break;
+    case 'finale':       renderFinale(); break;
+  }
+}
+
+function advance() {
+  STATE.beat++;
+  step();
+}
+
+function gotoScene(name) {
+  playWhoosh();
+  STATE.scene = name;
+  STATE.beat = 0;
+  STATE.flags = {};
+  setSceneVisuals(name);
+  step();
+}
+
+/* ---- Beat renderers ---- */
+
+function renderText(beat) {
+  setNarration(beat.body);
+  if (beat.effect === 'addMishka') {
+    STATE.hasMishka = true;
+    renderHud();
+    playSparkle();
+  }
+  const el = document.createElement('div');
+  el.className = 'choices';
+  const btn = document.createElement('button');
+  btn.className = 'continue-btn';
+  btn.textContent = 'Continue ➜';
+  btn.onclick = () => { playChime(); advance(); };
+  el.appendChild(btn);
+  $('interaction').innerHTML = '';
+  $('interaction').appendChild(el);
+}
+
+function renderChoice(beat) {
+  // narration not changed — keep last
+  const el = document.createElement('div');
+  el.className = 'choices';
+  beat.options.forEach(opt => {
+    const btn = document.createElement('button');
+    btn.className = 'choice-btn';
+    btn.innerHTML = opt.label;
+    btn.onclick = () => {
+      playChime();
+      if (opt.set) STATE.flags[opt.set] = true;
+      if (opt.go) {
+        gotoScene(opt.go);
+      } else {
+        advance();
+      }
+    };
+    el.appendChild(btn);
+  });
+  $('interaction').innerHTML = '';
+  $('interaction').appendChild(el);
+}
+
+/* ---- Lyric Gate ---- */
+
+function renderLyric(beat) {
+  setNarration(beat.prompt);
+  const wrap = document.createElement('div');
+  wrap.className = 'lyric-gate';
+  wrap.innerHTML = `<div class="lyric-line">${beat.line}</div>`;
+
+  // blank slots
+  const slots = document.createElement('div');
+  slots.className = 'lyric-blanks';
+  beat.answer.forEach((_, i) => {
+    const s = document.createElement('div');
+    s.className = 'blank-slot';
+    s.dataset.idx = i;
+    s.textContent = '____';
+    slots.appendChild(s);
+  });
+  wrap.appendChild(slots);
+
+  // word tiles (shuffled)
+  const tiles = document.createElement('div');
+  tiles.className = 'word-tiles';
+  const shuffled = [...beat.tiles].sort(() => Math.random() - 0.5);
+  shuffled.forEach(word => {
+    const t = document.createElement('button');
+    t.className = 'word-tile';
+    t.textContent = word;
+    t.onclick = () => onTileClick(t, word, beat);
+    tiles.appendChild(t);
+  });
+  wrap.appendChild(tiles);
+
+  // feedback area
+  const fb = document.createElement('div');
+  fb.className = 'gate-feedback';
+  fb.id = 'gateFeedback';
+  wrap.appendChild(fb);
+
+  // controls
+  const ctrl = document.createElement('div');
+  ctrl.className = 'gate-controls';
+  const reset = document.createElement('button');
+  reset.className = 'small-btn';
+  reset.textContent = 'Clear';
+  reset.onclick = () => resetLyricGate(beat);
+  ctrl.appendChild(reset);
+  wrap.appendChild(ctrl);
+
+  $('interaction').innerHTML = '';
+  $('interaction').appendChild(wrap);
+
+  STATE._lyricFilled = [];
+  STATE._lyricAttempts = 0;
+}
+
+function onTileClick(tileEl, word, beat) {
+  const filled = STATE._lyricFilled;
+  const expected = beat.answer[filled.length];
+  if (word.toLowerCase() === expected.toLowerCase()) {
+    filled.push(word);
+    tileEl.classList.add('used');
+    const slot = document.querySelector(`.blank-slot[data-idx="${filled.length - 1}"]`);
+    if (slot) {
+      slot.textContent = word;
+      slot.classList.add('filled');
+    }
+    playSparkle();
+    if (filled.length === beat.answer.length) {
+      // success!
+      lyricSuccess(beat);
+    }
+  } else {
+    tileEl.classList.add('shake');
+    setTimeout(() => tileEl.classList.remove('shake'), 400);
+    playBoop();
+    STATE._lyricAttempts++;
+    showHint(beat);
+  }
+}
+
+function showHint(beat) {
+  const fb = $('gateFeedback');
+  if (!fb || !beat.hints) return;
+  const idx = Math.min(STATE._lyricAttempts - 1, beat.hints.length - 1);
+  if (idx >= 0) {
+    fb.classList.remove('success');
+    fb.classList.add('hint');
+    fb.textContent = beat.hints[idx];
+  }
+  // After many tries, just succeed kindly
+  if (STATE._lyricAttempts >= 5) {
+    fb.textContent = 'Here, let me help...';
+    setTimeout(() => lyricSuccess(beat), 900);
+  }
+}
+
+function resetLyricGate(beat) {
+  STATE._lyricFilled = [];
+  document.querySelectorAll('.blank-slot').forEach(s => {
+    s.textContent = '____';
+    s.classList.remove('filled');
+  });
+  document.querySelectorAll('.word-tile').forEach(t => t.classList.remove('used'));
+  $('gateFeedback').textContent = '';
+  $('gateFeedback').className = 'gate-feedback';
+}
+
+function lyricSuccess(beat) {
+  const fb = $('gateFeedback');
+  if (fb) {
+    fb.classList.remove('hint');
+    fb.classList.add('success');
+    fb.textContent = '✦ The spell takes hold! ✦';
+  }
+  STATE.lyricsCorrect++;
+  playFanfare();
+  setTimeout(() => {
+    setNarration(beat.success);
+    const el = document.createElement('div');
+    el.className = 'choices';
+    const btn = document.createElement('button');
+    btn.className = 'continue-btn';
+    btn.textContent = 'Continue ➜';
+    btn.onclick = () => { playChime(); advance(); };
+    el.appendChild(btn);
+    $('interaction').innerHTML = '';
+    $('interaction').appendChild(el);
+  }, 1400);
+}
+
+/* ---- Bonus Round (Tsar) ---- */
+
+function renderBonus(beat) {
+  setNarration(`<strong>${beat.prompt}</strong><br>${beat.line}`);
+  const wrap = document.createElement('div');
+  wrap.className = 'lyric-gate';
+  const tiles = document.createElement('div');
+  tiles.className = 'word-tiles';
+  const shuffled = [...beat.tiles].sort(() => Math.random() - 0.5);
+  shuffled.forEach(word => {
+    const t = document.createElement('button');
+    t.className = 'word-tile';
+    t.textContent = word;
+    t.onclick = () => onBonusClick(t, word, beat);
+    tiles.appendChild(t);
+  });
+  wrap.appendChild(tiles);
+  const fb = document.createElement('div');
+  fb.className = 'gate-feedback';
+  fb.id = 'gateFeedback';
+  wrap.appendChild(fb);
+  $('interaction').innerHTML = '';
+  $('interaction').appendChild(wrap);
+  STATE.bonusAttempted++;
+}
+
+function onBonusClick(tileEl, word, beat) {
+  document.querySelectorAll('.word-tile').forEach(t => t.style.pointerEvents = 'none');
+  if (word.toLowerCase() === beat.answer.toLowerCase()) {
+    tileEl.style.background = 'linear-gradient(180deg, #ffd700, #d4af37)';
+    tileEl.style.transform = 'scale(1.1)';
+    STATE.bonusScore++;
+    playSparkle();
+    $('gateFeedback').className = 'gate-feedback success';
+    $('gateFeedback').textContent = '✦ Correct! ✦';
+  } else {
+    tileEl.classList.add('shake');
+    tileEl.style.opacity = '0.5';
+    playBoop();
+    $('gateFeedback').className = 'gate-feedback hint';
+    $('gateFeedback').textContent = `The Tsar smiles kindly. (The answer was: "${beat.answer}")`;
+  }
+  renderHud();
+  setTimeout(() => {
+    advance();
+  }, 1500);
+}
+
+function renderTsarReward() {
+  let msg, effect;
+  if (STATE.bonusScore === 3) {
+    msg = '<em>"MAGNIFICENT! Three out of three!"</em> The Tsar pulls a glittering golden star from his robe and presses it into your hand. <strong>You have earned the STAR OF MOSCOW!</strong>';
+    effect = playFanfare;
+  } else if (STATE.bonusScore === 2) {
+    msg = '<em>"Well done, Ambrose!"</em> The Tsar gives you his blessing — <strong>two stars worth!</strong>';
+    effect = playSparkle;
+  } else if (STATE.bonusScore === 1) {
+    msg = '<em>"You did your best!"</em> The Tsar nods kindly and grants you his nod of approval.';
+    effect = playChime;
+  } else {
+    msg = '<em>"You\'ll do well enough, Ambrose! Off you go!"</em>';
+    effect = playChime;
+  }
+  setNarration(msg);
+  if (effect) effect();
+  const el = document.createElement('div');
+  el.className = 'choices';
+  const btn = document.createElement('button');
+  btn.className = 'continue-btn';
+  btn.textContent = 'Continue ➜';
+  btn.onclick = () => { playChime(); advance(); };
+  el.appendChild(btn);
+  $('interaction').innerHTML = '';
+  $('interaction').appendChild(el);
+}
+
+/* ============================================================
+   THE GREAT SPELL CLIMAX
+   ============================================================ */
+
+function renderSpellCast() {
+  setNarration('Stand together. Raise your hands. Hit the spell button as hard as you can!');
+  const el = document.createElement('div');
+  el.className = 'choices';
+  const btn = document.createElement('button');
+  btn.className = 'continue-btn';
+  btn.textContent = '⚡ BEGIN THE SPELL ⚡';
+  btn.style.fontSize = '18px';
+  btn.style.padding = '14px 32px';
+  btn.onclick = () => { startSpellOverlay(); };
+  el.appendChild(btn);
+  $('interaction').innerHTML = '';
+  $('interaction').appendChild(el);
+}
+
+function startSpellOverlay() {
+  STATE.spellChants = 0;
+  const overlay = $('spellOverlay');
+  overlay.classList.add('active');
+  setupSpellCanvas();
+  updateSpellOverlay();
+  ensureAudio();
+}
+
+function updateSpellOverlay() {
+  const counter = $('spellCounter');
+  const prompt = $('spellPrompt');
+  const btn = $('spellButton');
+  const round = STATE.spellChants;
+
+  counter.textContent = `CHANT ${round + 1} OF 3`;
+  if (round === 0) {
+    prompt.textContent = 'CHANT THE WIZARD\'S NAME!';
+    btn.classList.remove('massive');
+  } else if (round === 1) {
+    prompt.textContent = 'AGAIN! LOUDER!';
+    btn.classList.remove('massive');
+  } else if (round === 2) {
+    prompt.textContent = 'ONE MORE TIME — WITH ALL YOUR MIGHT!';
+    btn.classList.add('massive');
+  }
+
+  btn.onclick = () => doSpellChant();
+}
+
+function doSpellChant() {
+  STATE.spellChants++;
+  const round = STATE.spellChants; // 1, 2, or 3
+  spellFlash();
+  spellShake(round);
+  spellBurstText(round);
+  playBoom(round);
+  setTimeout(() => speakRasputin(round), 60);
+  spawnSpellParticles(round * 30);
+
+  if (STATE.spellChants >= 3) {
+    setTimeout(() => endSpellOverlay(), 2200);
+  } else {
+    setTimeout(() => updateSpellOverlay(), 1500);
+  }
+}
+
+function spellFlash() {
+  const f = document.createElement('div');
+  f.className = 'spell-flash';
+  document.body.appendChild(f);
+  setTimeout(() => f.remove(), 700);
+}
+
+function spellShake(intensity) {
+  const target = $('spellOverlay');
+  target.classList.remove('screen-shake');
+  void target.offsetWidth;
+  target.classList.add('screen-shake');
+  if (intensity >= 3) {
+    document.body.classList.add('screen-shake');
+    setTimeout(() => document.body.classList.remove('screen-shake'), 600);
+  }
+}
+
+function spellBurstText(round) {
+  const burst = document.createElement('div');
+  burst.className = 'ra-burst';
+  burst.textContent = 'RA·RA·RASPUTIN!';
+  const sizeBase = 60 + round * 22;
+  burst.style.fontSize = `clamp(${sizeBase}px, ${sizeBase / 10}vw, ${sizeBase * 2}px)`;
+  burst.style.top = '50%';
+  burst.style.left = '50%';
+  document.body.appendChild(burst);
+  setTimeout(() => burst.remove(), 1600);
+}
+
+function endSpellOverlay() {
+  $('spellOverlay').classList.remove('active');
+  // continue narrative
+  advance();
+}
+
+/* ---- Spell canvas particles ---- */
+
+let spellCanvasCtx = null;
+let spellParticles = [];
+let spellAnimId = null;
+
+function setupSpellCanvas() {
+  const canvas = $('spellCanvas');
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  spellCanvasCtx = canvas.getContext('2d');
+  spellParticles = [];
+  if (!spellAnimId) spellLoop();
+}
+
+function spawnSpellParticles(count) {
+  const cx = window.innerWidth / 2;
+  const cy = window.innerHeight / 2;
+  for (let i = 0; i < count; i++) {
+    spellParticles.push({
+      x: cx,
+      y: cy,
+      vx: (Math.random() - 0.5) * 18,
+      vy: (Math.random() - 0.5) * 18,
+      life: 1,
+      decay: 0.005 + Math.random() * 0.015,
+      size: 2 + Math.random() * 4,
+      hue: 40 + Math.random() * 20  // gold-ish
+    });
+  }
+}
+
+function spellLoop() {
+  if (!spellCanvasCtx) return;
+  const ctx = spellCanvasCtx;
+  ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+  spellParticles.forEach(p => {
+    p.x += p.vx;
+    p.y += p.vy;
+    p.vy += 0.05;
+    p.life -= p.decay;
+    if (p.life > 0) {
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.size * p.life, 0, Math.PI * 2);
+      ctx.fillStyle = `hsla(${p.hue}, 100%, 65%, ${p.life})`;
+      ctx.shadowBlur = 16;
+      ctx.shadowColor = `hsla(${p.hue}, 100%, 70%, ${p.life})`;
+      ctx.fill();
+    }
+  });
+  spellParticles = spellParticles.filter(p => p.life > 0);
+  ctx.shadowBlur = 0;
+  spellAnimId = requestAnimationFrame(spellLoop);
+}
+
+window.addEventListener('resize', () => {
+  if (spellCanvasCtx) {
+    spellCanvasCtx.canvas.width = window.innerWidth;
+    spellCanvasCtx.canvas.height = window.innerHeight;
+  }
+});
+
+/* ============================================================
+   FINALE
+   ============================================================ */
+
+function renderFinale() {
+  // play fanfare and fireworks
+  playFanfare();
+  spawnFireworks(STATE.bonusScore + STATE.lyricsCorrect);
+
+  const total = STATE.bonusScore + STATE.lyricsCorrect; // out of 6
+  let title;
+  if (total >= 6)        title = 'GRAND WIZARD OF ALL RUSSIA';
+  else if (total >= 4)   title = 'WIZARD';
+  else if (total >= 2)   title = 'SPELLCASTER';
+  else                   title = 'BRAVE APPRENTICE';
+
+  const html = `
+    <div class="ending-stats">
+      <h3>Ambrose's Adventure</h3>
+      <div class="stat-row"><span class="stat-label">Lyric spells cast</span><span class="stat-value">${STATE.lyricsCorrect} / 3</span></div>
+      <div class="stat-row"><span class="stat-label">Tsar's questions</span><span class="stat-value">${STATE.bonusScore} / 3</span></div>
+      <div class="stat-row"><span class="stat-label">Companion</span><span class="stat-value">${STATE.hasMishka ? 'Mishka the Bear 🐻' : '—'}</span></div>
+      <div class="ending-title">★ AMBROSE — ${title} ★</div>
+    </div>
+  `;
+  $('narration').innerHTML = html;
+
+  const el = document.createElement('div');
+  el.className = 'choices';
+  const replay = document.createElement('button');
+  replay.className = 'choice-btn';
+  replay.textContent = 'Play Again';
+  replay.onclick = () => restart();
+  el.appendChild(replay);
+  $('interaction').innerHTML = '';
+  $('interaction').appendChild(el);
+}
+
+function spawnFireworks(power) {
+  // Reuse spell canvas inside spell overlay? No — make a temp one over body
+  const canvas = document.createElement('canvas');
+  canvas.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:40';
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  document.body.appendChild(canvas);
+  const ctx = canvas.getContext('2d');
+  const fireworks = [];
+  const launchCount = 6 + power * 3;
+
+  function launch() {
+    fireworks.push({
+      x: Math.random() * canvas.width,
+      y: canvas.height + 20,
+      vx: (Math.random() - 0.5) * 2,
+      vy: -10 - Math.random() * 4,
+      life: 1,
+      hue: Math.random() * 360,
+      stage: 'rise'
+    });
+  }
+  for (let i = 0; i < launchCount; i++) setTimeout(launch, i * 300);
+
+  let frames = 0;
+  function loop() {
+    frames++;
+    ctx.fillStyle = 'rgba(0,0,0,0.15)';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    fireworks.forEach(fw => {
+      if (fw.stage === 'rise') {
+        fw.x += fw.vx;
+        fw.y += fw.vy;
+        fw.vy += 0.15;
+        ctx.fillStyle = `hsl(${fw.hue}, 100%, 70%)`;
+        ctx.beginPath();
+        ctx.arc(fw.x, fw.y, 3, 0, Math.PI * 2);
+        ctx.fill();
+        if (fw.vy >= -1) {
+          fw.stage = 'burst';
+          fw.particles = [];
+          for (let i = 0; i < 30; i++) {
+            const ang = (i / 30) * Math.PI * 2;
+            fw.particles.push({
+              x: fw.x, y: fw.y,
+              vx: Math.cos(ang) * (3 + Math.random() * 2),
+              vy: Math.sin(ang) * (3 + Math.random() * 2),
+              life: 1
+            });
+          }
+          if (STATE.sfxOn) playBoom(1);
+        }
+      } else if (fw.stage === 'burst') {
+        fw.particles.forEach(p => {
+          p.x += p.vx; p.y += p.vy;
+          p.vy += 0.08;
+          p.life -= 0.012;
+          if (p.life > 0) {
+            ctx.fillStyle = `hsla(${fw.hue}, 100%, 70%, ${p.life})`;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, 2.5 * p.life, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        });
+        fw.particles = fw.particles.filter(p => p.life > 0);
+        if (fw.particles.length === 0) fw.done = true;
+      }
+    });
+    for (let i = fireworks.length - 1; i >= 0; i--) {
+      if (fireworks[i].done) fireworks.splice(i, 1);
+    }
+    if (frames < 600) requestAnimationFrame(loop);
+    else canvas.remove();
+  }
+  loop();
+}
+
+/* ============================================================
+   RESTART / INIT
+   ============================================================ */
+
+function restart() {
+  Object.assign(STATE, {
+    scene: 'title', beat: 0, flags: {},
+    hasMishka: false, bonusScore: 0, bonusAttempted: 0,
+    lyricsCorrect: 0, spellChants: 0
+  });
+  renderHud();
+  setSceneVisuals('title');
+  step();
+}
+
+/* HUD toggles */
+$('voiceToggle').addEventListener('click', () => {
+  STATE.voiceOn = !STATE.voiceOn;
+  renderToggles();
+  if (!STATE.voiceOn && 'speechSynthesis' in window) speechSynthesis.cancel();
+});
+$('sfxToggle').addEventListener('click', () => {
+  STATE.sfxOn = !STATE.sfxOn;
+  renderToggles();
+  if (STATE.sfxOn) {
+    ensureAudio();
+    playChime();
+  }
+});
+
+/* Boot */
+makeSnow();
+renderToggles();
+setSceneVisuals('title');
+step();
+</script>
+</body>
+</html>
